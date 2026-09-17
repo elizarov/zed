@@ -814,6 +814,7 @@ impl Database {
                         }
                     } else {
                         updated_repositories.push(proto::UpdateRepository {
+                            is_read_only: false,
                             entry_ids,
                             updated_statuses,
                             removed_statuses,
