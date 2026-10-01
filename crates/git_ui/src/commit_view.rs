@@ -1962,12 +1962,7 @@ mod tests {
         });
     }
 
-    use project::FakeFs;
-    use serde_json::json;
-    use std::path::Path;
     use theme::LoadThemes;
-    use workspace::MultiWorkspace;
-
 
     #[gpui::test]
     async fn test_build_buffer_resolves_injected_languages(cx: &mut TestAppContext) {
