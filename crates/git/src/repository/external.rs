@@ -494,7 +494,7 @@ impl GitRepository for ExternalRepository {
     }
     fn checkout_files(
         &self,
-        _commit: String,
+        _commit: Option<String>,
         _paths: Vec<RepoPath>,
         _env: Arc<HashMap<String, String>>,
     ) -> BoxFuture<'_, Result<()>> {
@@ -679,7 +679,7 @@ impl GitRepository for ExternalRepository {
     fn fetch(
         &self,
         _fetch_options: FetchOptions,
-        _askpass: AskPassDelegate,
+        _askpass: Option<AskPassDelegate>,
         _env: Arc<HashMap<String, String>>,
         _cx: AsyncApp,
     ) -> BoxFuture<'_, Result<RemoteCommandOutput>> {
@@ -703,15 +703,6 @@ impl GitRepository for ExternalRepository {
     fn diff(&self, _diff: DiffType) -> BoxFuture<'_, Result<String>> {
         async { bail!("VCS provider does not support textual diffs") }.boxed()
     }
-    fn checkpoint(&self) -> BoxFuture<'static, Result<GitRepositoryCheckpoint>> {
-        async { bail!("operation unavailable: external VCS provider is read-only") }.boxed()
-    }
-    fn restore_checkpoint(
-        &self,
-        _checkpoint: GitRepositoryCheckpoint,
-    ) -> BoxFuture<'_, Result<()>> {
-        async { bail!("operation unavailable: external VCS provider is read-only") }.boxed()
-    }
     fn create_archive_checkpoint(&self) -> BoxFuture<'_, Result<(String, String)>> {
         async { bail!("operation unavailable: external VCS provider is read-only") }.boxed()
     }
@@ -720,20 +711,6 @@ impl GitRepository for ExternalRepository {
         _staged_sha: String,
         _unstaged_sha: String,
     ) -> BoxFuture<'_, Result<()>> {
-        async { bail!("operation unavailable: external VCS provider is read-only") }.boxed()
-    }
-    fn compare_checkpoints(
-        &self,
-        _left: GitRepositoryCheckpoint,
-        _right: GitRepositoryCheckpoint,
-    ) -> BoxFuture<'_, Result<bool>> {
-        async { bail!("operation unavailable: external VCS provider is read-only") }.boxed()
-    }
-    fn diff_checkpoints(
-        &self,
-        _base_checkpoint: GitRepositoryCheckpoint,
-        _target_checkpoint: GitRepositoryCheckpoint,
-    ) -> BoxFuture<'_, Result<String>> {
         async { bail!("operation unavailable: external VCS provider is read-only") }.boxed()
     }
     fn default_branch(
