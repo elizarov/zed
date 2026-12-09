@@ -531,7 +531,7 @@ impl RemoteConnection for SshRemoteConnection {
         exec.push_str(&home_stdio_launcher_command(
             self.ssh_shell_kind,
             self.ssh_home_dir.as_deref(),
-            &remote_binary_path.display(PathStyle::Unix),
+            remote_binary_path,
         )?);
         let template = ssh_command_template(
             self.socket.ssh_command_options(),
