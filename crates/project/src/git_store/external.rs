@@ -451,11 +451,13 @@ impl Repository {
             latest_askpass_id: 0,
             job_sender,
             job_id: 0,
+            pending_diff_base_loads: Default::default(),
             active_jobs: Default::default(),
             job_debug_queue: job_debug_queue::GitJobDebugQueue::new(),
             initial_graph_data: Default::default(),
             commit_data: Default::default(),
             commit_data_handler: CommitDataHandlerState::Closed,
+            auto_fetch: AutoFetchState::default(),
         };
         repository.schedule_scan(updates_tx, cx);
         repository._provider_task = cx.spawn(async move |this, cx| {
