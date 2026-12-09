@@ -1865,7 +1865,6 @@ mod tests {
                     old_text: Some(format!("{path} old\n")),
                     new_text: Some(format!("{path} new\n")),
                     is_binary: false,
-
                     omitted_reason: None,
                 })
                 .into(),
@@ -2001,8 +2000,6 @@ mod tests {
             worktree_id: WorktreeId::from_usize(0),
             is_deleted: false,
             is_binary: false,
-
-            omitted_reason: None,
             display_name: "abc1234 - notes.md".into(),
             is_omitted: false,
         }) as Arc<dyn File>;
@@ -2069,8 +2066,7 @@ mod tests {
                     worktree_id: WorktreeId::from_usize(0),
                     is_deleted: false,
                     is_binary: false,
-
-                    omitted_reason: None,
+                    is_omitted: false,
                     display_name: display_name.to_string(),
                 }) as Arc<dyn File>;
                 assert_eq!(blob.file_system_abs_path(cx), None);
@@ -2152,7 +2148,6 @@ mod tests {
                 old_text: Some(old_text),
                 new_text: Some(new_text),
                 is_binary: false,
-
                 omitted_reason: None,
             }
         };
@@ -2302,7 +2297,6 @@ mod tests {
                 old_text: Some(old_text),
                 new_text: Some(new_text),
                 is_binary: false,
-
                 omitted_reason: None,
             }
         };
@@ -2312,7 +2306,6 @@ mod tests {
             old_text: Some(String::new()),
             new_text: Some(String::new()),
             is_binary: true,
-
             omitted_reason: None,
         };
 
