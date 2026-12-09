@@ -430,10 +430,12 @@ impl CommitView {
                     file_statuses.insert(buffer_id, file_status);
                     completed += 1;
                     this.update(cx, |this, cx| {
-                        this.load_state = CommitLoadState::Preparing { completed, total: file_count };
+                        this.load_state = CommitLoadState::Preparing {
+                            completed,
+                            total: file_count,
+                        };
                         cx.notify();
                     })?;
-
 
                     // Establish the scroll anchor before inserting files that may
                     // end up being sorted before it.
@@ -459,17 +461,22 @@ impl CommitView {
                     file_statuses.insert(buffer_id, file_status);
                     completed += 1;
                     this.update(cx, |this, cx| {
-                        this.load_state = CommitLoadState::Preparing { completed, total: file_count };
+                        this.load_state = CommitLoadState::Preparing {
+                            completed,
+                            total: file_count,
+                        };
                         cx.notify();
                     })?;
-
                 }
 
                 this.update(cx, |this, cx| {
                     let commit_view = cx.weak_entity();
                     this.editor.update(cx, |editor, cx| {
                         editor.rhs_editor().update(cx, |editor, _cx| {
-                            editor.register_addon(CommitDiffAddon { file_statuses, commit_view });
+                            editor.register_addon(CommitDiffAddon {
+                                file_statuses,
+                                commit_view,
+                            });
                         });
                     });
                 })?;
@@ -1858,6 +1865,8 @@ mod tests {
                     old_text: Some(format!("{path} old\n")),
                     new_text: Some(format!("{path} new\n")),
                     is_binary: false,
+
+                    omitted_reason: None,
                 })
                 .into(),
             is_shallow_boundary: false,
@@ -1866,8 +1875,8 @@ mod tests {
             let workspace_entity = cx.entity();
             let commit_view = cx.new(|cx| {
                 CommitView::new(
-                    commit,
-                    commit_diff,
+                    commit.clone(),
+                    Task::ready(Ok((commit, commit_diff))),
                     repository,
                     project.clone(),
                     workspace_entity,
@@ -1992,6 +2001,8 @@ mod tests {
             worktree_id: WorktreeId::from_usize(0),
             is_deleted: false,
             is_binary: false,
+
+            omitted_reason: None,
             display_name: "abc1234 - notes.md".into(),
             is_omitted: false,
         }) as Arc<dyn File>;
@@ -2058,6 +2069,8 @@ mod tests {
                     worktree_id: WorktreeId::from_usize(0),
                     is_deleted: false,
                     is_binary: false,
+
+                    omitted_reason: None,
                     display_name: display_name.to_string(),
                 }) as Arc<dyn File>;
                 assert_eq!(blob.file_system_abs_path(cx), None);
@@ -2139,6 +2152,8 @@ mod tests {
                 old_text: Some(old_text),
                 new_text: Some(new_text),
                 is_binary: false,
+
+                omitted_reason: None,
             }
         };
 
@@ -2157,8 +2172,8 @@ mod tests {
 
             let commit_view = cx.new(|cx| {
                 CommitView::new(
-                    commit_details,
-                    commit_diff,
+                    commit_details.clone(),
+                    Task::ready(Ok((commit_details, commit_diff))),
                     repository,
                     project,
                     workspace_entity,
@@ -2287,6 +2302,8 @@ mod tests {
                 old_text: Some(old_text),
                 new_text: Some(new_text),
                 is_binary: false,
+
+                omitted_reason: None,
             }
         };
 
@@ -2295,6 +2312,8 @@ mod tests {
             old_text: Some(String::new()),
             new_text: Some(String::new()),
             is_binary: true,
+
+            omitted_reason: None,
         };
 
         let commit_diff = CommitDiff {
@@ -2316,8 +2335,8 @@ mod tests {
 
             let commit_view = cx.new(|cx| {
                 CommitView::new(
-                    commit_details,
-                    commit_diff,
+                    commit_details.clone(),
+                    Task::ready(Ok((commit_details, commit_diff))),
                     repository,
                     project,
                     workspace_entity,
@@ -2428,8 +2447,7 @@ mod tests {
                 sha.clone(),
                 repository.downgrade(),
                 workspace.downgrade(),
-                None,
-                None,
+                CommitViewOptions::default(),
                 window,
                 cx,
             )
@@ -2446,8 +2464,7 @@ mod tests {
                 sha,
                 repository.downgrade(),
                 workspace.downgrade(),
-                None,
-                None,
+                CommitViewOptions::default(),
                 window,
                 cx,
             )
@@ -2477,8 +2494,7 @@ mod tests {
                 "missing-revision".to_owned(),
                 repository.downgrade(),
                 workspace.downgrade(),
-                None,
-                None,
+                CommitViewOptions::default(),
                 window,
                 cx,
             )
@@ -2530,9 +2546,7 @@ mod tests {
                     repository,
                     project,
                     workspace.clone(),
-                    workspace.downgrade(),
-                    None,
-                    None,
+                    CommitViewOptions::default(),
                     window,
                     cx,
                 )

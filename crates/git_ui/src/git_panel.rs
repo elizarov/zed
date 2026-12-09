@@ -11377,8 +11377,7 @@ mod tests {
                 sha,
                 repository.downgrade(),
                 workspace.downgrade(),
-                None,
-                None,
+                Default::default(),
                 window,
                 cx,
             );

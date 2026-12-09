@@ -336,6 +336,7 @@ impl GitRepository for ExternalRepository {
         let result = BranchesScanResult {
             branches,
             error: self.error.lock().clone().map(Into::into),
+            remote_default_branch: None,
         };
         async move { Ok(result) }.boxed()
     }
@@ -847,6 +848,9 @@ impl GitRepository for ExternalRepository {
             "provider does not support history"
         );
         Ok(CommitDataReader::from_cache(self.history.clone()))
+    }
+    fn create_ref(&self, _ref_name: String, _commit: String) -> BoxFuture<'_, Result<()>> {
+        async { bail!("operation unavailable: external VCS provider is read-only") }.boxed()
     }
     fn update_ref(&self, _ref_name: String, _commit: String) -> BoxFuture<'_, Result<()>> {
         async { bail!("operation unavailable: external VCS provider is read-only") }.boxed()
